@@ -48,15 +48,14 @@
 
             <div class="card-body">
 
-              <form action="/editStudent/<%= student.studentId %>" method="POST">
+              <form action="/editStudent/<%= student.studentId %>" method="POST" enctype="multipart/form-data">
 
                 <div class="mb-3">
                   <label for="name" class="form-label">
                     Student Name
                   </label>
 
-                  <input type="text" class="form-control" id="name" name="name" value="<%= student.name %>"
-                    required>
+                  <input type="text" class="form-control" id="name" name="name" value="<%= student.name %>" required>
                 </div>
 
                 <div class="mb-3">
@@ -64,7 +63,8 @@
                     Date of Birth
                   </label>
 
-                  <input type="date" class="form-control" id="dob" name="dob" value="<%= student.dob.toISOString().split('T')[0] %>" required>
+                  <input type="date" class="form-control" id="dob" name="dob"
+                    value="<%= student.dob.toISOString().split('T')[0] %>" required>
                 </div>
 
                 <div class="mb-3">
@@ -72,15 +72,8 @@
                     Contact
                   </label>
 
-                  <input type="text" class="form-control" id="contact" name="contact" value="<%= student.contact %>" required>
-                </div>
-
-                <div class="mb-3">
-                  <label for="image" class="form-label">
-                    Image URL
-                  </label>
-
-                  <input type="text" class="form-control" id="image" name="image" value="<%= student.image %>" required>
+                  <input type="text" class="form-control" id="contact" name="contact" value="<%= student.contact %>"
+                    required>
                 </div>
 
                 <div class="mb-3">
@@ -89,22 +82,27 @@
                   </label>
 
                   <div class="text-center">
-                    <img src="<%= student.image %>" alt="<%= student.name %>" class="img-fluid rounded border"
-                      style="max-height: 200px;">
+                    <!-- <img src="<%= student.image %>" alt="<%= student.name %>" class="img-fluid rounded border"
+                      style="max-height: 200px;"> -->
+                    <input type="text" name="currentImage" value=<%=student.image %> readonly><br>
+                    <img src="/images/<%= student.image %>" width="20%"><br><br>
+
+                    New Image:<br> <input type="file" id="image" name="image" accept="image/*" value=<%=student.image %>
+                    ><br><br>
                   </div>
                 </div>
 
-                <div class="d-grid gap-2">
+                  <div class="d-grid gap-2">
 
-                  <button type="submit" class="btn btn-warning">
-                    Update Student
-                  </button>
+                    <button type="submit" class="btn btn-warning">
+                      Update Student
+                    </button>
 
-                  <a href="/" class="btn btn-secondary">
-                    Cancel
-                  </a>
+                    <a href="/" class="btn btn-secondary">
+                      Cancel
+                    </a>
 
-                </div>
+                  </div>
 
               </form>
 

@@ -1,6 +1,18 @@
 const express = require('express');
 const mysql = require('mysql2');
+const multer = require('multer');
 const app = express();
+
+// Set up multer for file uploads
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, 'public/images'); // Directory to save uploaded files
+  },
+  filename: (req, file, cb) => {
+    cb(null, file.originalname);
+  }
+});
+const upload = multer({ storage: storage });
 
 // Create MySQL connection 
 const connection = mysql.createConnection({
@@ -72,9 +84,16 @@ app.get('/student/:id', (req, res) => {
 app.get('/addStudent', (req, res) => {
   res.render('addStudent');
 });
-app.post('/addStudent', (req, res) => {
+app.post('/addStudent', upload.single('image'), (req, res) => {
   // Extract student data from the request body
-  const { name, dob, contact, image } = req.body;
+  // const { name, dob, contact, image } = req.body;
+  const { name, dob, contact } = req.body;
+  let image;
+  if (req.file) {
+    image = req.file.filename; // Save only the filename
+  } else {
+    image = null;
+  }
   const sql = 'INSERT INTO student (name, dob, contact, image) VALUES (?, ?, ?, ?)';
   // Insert the new student into the database
   connection.query(sql, [name, dob, contact, image], (error, results) => {
@@ -89,14 +108,14 @@ app.post('/addStudent', (req, res) => {
   });
 });
 
-app.get('/editStudent/:id', (req,res) => {
+app.get('/editStudent/:id', (req, res) => {
   const studentId = req.params.id;
   const sql = 'SELECT * FROM student WHERE studentId = ?';
   // Fetch data from MySQL based on the student ID
-  connection.query( sql , [studentId], (error, results) => {
+  connection.query(sql, [studentId], (error, results) => {
     if (error) {
-      console.error('Database query error:', error.message); 
-      return res.send('Error retrieving student by ID'); 
+      console.error('Database query error:', error.message);
+      return res.send('Error retrieving student by ID');
     }
     // Check if any student with the given ID was found
     if (results.length > 0) {
@@ -109,13 +128,17 @@ app.get('/editStudent/:id', (req,res) => {
   });
 });
 
-app.post('/editStudent/:id', (req, res) => {
+app.post('/editStudent/:id', upload.single('image'), (req, res) => {
   const studentId = req.params.id;
   // Extract student data from the request body
-  const { name, dob, contact, image } = req.body;
+  const { name, dob, contact } = req.body;
+  let image = req.body.currentImage; //retrieve current image filename
+  if (req.file) { //if new image is uploaded
+    image = req.file.filename; // set image to be new image filename
+  }
   const sql = 'UPDATE student SET name = ? , dob = ?, contact = ?, image = ? WHERE studentId = ?';
   // Insert the new student into the database
-  connection.query( sql , [name, dob, contact, image, studentId], (error, results) => {
+  connection.query(sql, [name, dob, contact, image, studentId], (error, results) => {
     if (error) {
       // Handle any error that occurs during the database operation
       console.error("Error updating student:", error);
@@ -130,7 +153,7 @@ app.post('/editStudent/:id', (req, res) => {
 app.get('/deleteStudent/:id', (req, res) => {
   const studentId = req.params.id;
   const sql = 'DELETE FROM student WHERE studentId = ?';
-  connection.query( sql , [studentId], (error, results) => {
+  connection.query(sql, [studentId], (error, results) => {
     if (error) {
       // Handle any error that occurs during the database operation
       console.error("Error deleting student:", error);
